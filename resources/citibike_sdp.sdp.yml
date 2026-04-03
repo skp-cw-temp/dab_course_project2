@@ -1,0 +1,22 @@
+# Lakeflow Spark Declarative Pipeline (Citibike bronze → silver → gold).
+# Publishes to ${var.catalog} with layered schemas 01_bronze, 02_silver, 03_gold via fully qualified dataset names.
+resources:
+  pipelines:
+    citibike_sdp:
+      name: citibike_sdp
+      catalog: ${var.catalog}
+      schema: 01_bronze
+      serverless: true
+      root_path: ../src/citibike_sdp
+      configuration:
+        citibike.catalog: ${var.catalog}
+      # Glob patterns with * are rejected by the pipelines API; list each module explicitly.
+      libraries:
+        - file:
+            path: ../src/citibike_sdp/transformations/bronze_jc_citibike.py
+        - file:
+            path: ../src/citibike_sdp/transformations/silver_jc_citibike.py
+        - file:
+            path: ../src/citibike_sdp/transformations/gold_daily_ride_summary.py
+        - file:
+            path: ../src/citibike_sdp/transformations/gold_daily_station_performance.py
